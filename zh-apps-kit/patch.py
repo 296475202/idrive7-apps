@@ -25,10 +25,11 @@ It changes nine things and nothing else:
 6. kit/tools/test_zh.py: the credit it asserts is the fork's.
 7. kit/tools/test_bm3_protocol.js: the bundled-profile count it asserts is the
    number of ROMs this branch lists, not upstream's.
-8. every apps/<id>/app.json: version x.y.z -> one patch above whichever is
-   newer, upstream's version or the one already published on zh-apps. Version
-   is strictly three integers; a fork-only fix therefore still lands as a new
-   number instead of hiding behind upstream's.
+8. every apps/<id>/app.json: when upstream's main has moved since the last
+   published zh-apps commit, the version goes one patch above whichever is
+   newer, upstream's or the published one. When upstream is unchanged, the
+   published number is kept as-is, so a no-op rerun does not invent a new
+   update. Version stays strictly three integers.
 9. kit/tools/localize.py: package_version() keeps the plain x.y.z, without
    upstream's -<language>.<revision> suffix (see build_version()).
 
@@ -630,11 +631,29 @@ def published_version(app_id):
     return ""
 
 
-def bump_versions():
-    """every app: one patch above whichever is newer - upstream's or the published one.
+def commit_message(ref):
+    """Full message of the published zh-apps commit, or '' when unknown."""
+    git = git_binary()
+    if not git or not ref:
+        return ""
+    run = subprocess.run(
+        [git, "-C", str(ROOT), "show", "-s", "--format=%B", ref],
+        capture_output=True, text=True)
+    return run.stdout if run.returncode == 0 else ""
 
-    That keeps the number monotone across runs: a fork-only fix still gets a new
-    version, and a later upstream bump is taken when it overtakes this branch."""
+
+def upstream_base_sha(message):
+    """Short upstream SHA recorded in a published commit message, if any."""
+    match = re.search(r"upstream\s+([0-9a-f]{7,40})", message)
+    return match.group(1) if match else ""
+
+
+def bump_versions(upstream_moved):
+    """Bump one patch only when upstream moved; otherwise keep the published number.
+
+    The number stays monotone across runs: a later upstream bump is taken when
+    it overtakes this branch, and a rerun against the same upstream commit does
+    not invent a new version the Store would read as an update."""
     bumped = []
     for manifest in sorted((ROOT / "apps").glob("*/app.json")):
         doc = json.loads(read(manifest))
@@ -646,7 +665,10 @@ def bump_versions():
         published = version_tuple(published_version(app_id))
         if published and published > base:
             base = published
-        new = "%d.%d.%d" % (base[0], base[1], base[2] + 1)
+        if upstream_moved:
+            new = "%d.%d.%d" % (base[0], base[1], base[2] + 1)
+        else:
+            new = "%d.%d.%d" % base
         doc["version"] = new
         write(manifest, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
         bumped.append("%s %s -> %s" % (doc.get("id") or manifest.parent.name, version, new))
@@ -663,7 +685,22 @@ def main():
              leon_app(), leon_locale(), zh_titles(), zh_tools(), repo_credits()]
     for step in steps:
         print("zh-apps-kit: " + step)
-    bumped = bump_versions()
+    published_ref = os.environ.get(PUBLISHED_REF_ENV)
+    recorded_sha = upstream_base_sha(commit_message(published_ref))
+    git = git_binary()
+    current_sha = ""
+    if git:
+        head = subprocess.run(
+            [git, "-C", str(ROOT), "rev-parse", "--short=7", "HEAD"],
+            capture_output=True, text=True)
+        if head.returncode == 0:
+            current_sha = head.stdout.strip()
+    upstream_moved = (not recorded_sha) or (not current_sha) or (recorded_sha != current_sha)
+    if upstream_moved:
+        print("zh-apps-kit: upstream moved since last publish; bumping one patch")
+    else:
+        print("zh-apps-kit: upstream unchanged; keeping published versions")
+    bumped = bump_versions(upstream_moved)
     print("zh-apps-kit: %d apps bumped" % len(bumped))
     for line in bumped:
         print("  " + line)
