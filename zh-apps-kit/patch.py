@@ -386,6 +386,34 @@ def leon_app():
     return "apps/leon_skin: %d file(s) written from zh-apps-kit/leon_skin" % copied
 
 
+def mic_app():
+    """apps/mic_calib_pro: the fork's microphone calibration app, injected from zh-apps-kit.
+
+    Like leon_skin, the app cannot live in apps/ of a tree that is reset every
+    run: its payload sits in zh-apps-kit/mic_calib_pro/ (the loose own JS, the
+    app.json spec and the icon) and is copied into apps/mic_calib_pro/ here.
+    The shared kit runtime the JS requires is copied by build.py from kit/
+    runtime, so this payload carries no kit/ copy of its own."""
+    src = KIT / "mic_calib_pro"
+    if not (src / "app.json").is_file():
+        fail("zh-apps-kit/mic_calib_pro/app.json is missing: the mic payload is not in this tree")
+    dst = ROOT / "apps" / "mic_calib_pro"
+    copied = 0
+    dst.mkdir(parents=True, exist_ok=True)
+    for item in sorted(src.iterdir()):
+        if item.name == "locale-extra.json":
+            continue
+        if item.is_file():
+            target = dst / item.name
+            if not target.is_file() or target.read_bytes() != item.read_bytes():
+                shutil.copyfile(item, target)
+                copied += 1
+    for name in ("app.js", "app.json", "icon.png"):
+        if not (dst / name).is_file():
+            fail("apps/mic_calib_pro/%s is missing after copying" % name)
+    return "apps/mic_calib_pro: %d file(s) written from zh-apps-kit/mic_calib_pro" % copied
+
+
 def leon_locale():
     """kit/runtime/locales/zh-CN.json: the skin's settings labels, translated.
 
@@ -457,6 +485,7 @@ ZH_DESCRIPTIONS = {
     "warmup": "冷车暖机与限转提醒",
     "zf8hp": "ZF 8HP 换挡与油温",
     "leon_skin": "GT3 / Porsche / TEST 三套仪表盘",
+    "mic_calib_pro": "RAM01 麦克风校准：DTC 预检后逐秒读取增益偏移",
 }
 
 # The head-unit tools' names live in mgu-repo.json, not in an app.json, and the
@@ -564,6 +593,10 @@ def verify():
     for name in ("app.json", "hud.pack", "icon.png", "app.js"):
         if not (skin / name).is_file():
             fail("apps/leon_skin: %s is missing after patching" % name)
+    mic = ROOT / "apps" / "mic_calib_pro"
+    for name in ("app.json", "app.js", "ram.js", "view.js", "icon.png"):
+        if not (mic / name).is_file():
+            fail("apps/mic_calib_pro: %s is missing after patching" % name)
     labels = json.loads(read(ROOT / "kit" / "runtime" / "locales" / "zh-CN.json"))
     for key in ("Full-screen alerts", "OVERBOOST: boost at", "LEON Skin"):
         if key not in labels:
@@ -682,7 +715,7 @@ def main():
         fail("run this at the repository root (kit/tools/build.py not found)")
     steps = [credit(), rom_list(), protocol_fallback(), app_config(), repo_language(),
              build_version(), plain_version_assert(), test_expectations(), profile_count(),
-             leon_app(), leon_locale(), zh_titles(), zh_tools(), repo_credits()]
+             leon_app(), mic_app(), leon_locale(), zh_titles(), zh_tools(), repo_credits()]
     for step in steps:
         print("zh-apps-kit: " + step)
     published_ref = os.environ.get(PUBLISHED_REF_ENV)
