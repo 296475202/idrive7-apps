@@ -2,13 +2,18 @@
   "id": "warmup",
   "title": "Warm-Up",
   "description": "Oil and coolant warm-up calculator (time to ready), ready for harder driving, safe rev limit, turbo cool-down, a cold start counter, and each drive summed up, compared and before / after a change",
-  "version": "1.12.11",
+  "version": "1.12.12",
   "vendor": "custom",
   "loggingId": "OA9A",
   "iconGlyph": "temp",
   "autostart": true,
-  "mguHmi": ["ID7", "ID8"],
-  "requires": { "idrive7-renderd": "2.1.15" },
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.15"
+  },
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
@@ -46,8 +51,12 @@
     },
     "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
       "_instances": "SystemFunctionsInternalTasuInst1",
-      "_methods": ["sendTasuRequest"],
-      "_broadcasts": ["sendTasuResponse"]
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
     }
   },
   "startWidget": {
@@ -89,10 +98,22 @@
       "kind": "canvas",
       "title": "Warm-Up",
       "buttons": [
-        ["BTN_PREV_DRIVE", "Previous"],
-        ["BTN_NEXT", "Next"],
-        ["BTN_VIEW", "Drives view"],
-        ["BTN_MARK", "Mark a change"],
+        [
+          "BTN_PREV_DRIVE",
+          "Previous"
+        ],
+        [
+          "BTN_NEXT",
+          "Next"
+        ],
+        [
+          "BTN_VIEW",
+          "Drives view"
+        ],
+        [
+          "BTN_MARK",
+          "Mark a change"
+        ],
         [
           "BTN_SETTINGS",
           "Settings"
@@ -107,7 +128,13 @@
       "type": "number",
       "unit": "°C",
       "unitBy": "tempUnit",
-      "units": { "f": { "unit": "°F", "mul": 1.8, "add": 32 } },
+      "units": {
+        "f": {
+          "unit": "°F",
+          "mul": 1.8,
+          "add": 32
+        }
+      },
       "default": 80,
       "steps": [
         60,
@@ -125,7 +152,13 @@
       "type": "number",
       "unit": "°C",
       "unitBy": "tempUnit",
-      "units": { "f": { "unit": "°F", "mul": 1.8, "add": 32 } },
+      "units": {
+        "f": {
+          "unit": "°F",
+          "mul": 1.8,
+          "add": 32
+        }
+      },
       "default": 80,
       "steps": [
         60,
@@ -142,9 +175,21 @@
       "type": "number",
       "unit": "°C",
       "unitBy": "tempUnit",
-      "units": { "f": { "unit": "°F", "mul": 1.8, "add": 32 } },
+      "units": {
+        "f": {
+          "unit": "°F",
+          "mul": 1.8,
+          "add": 32
+        }
+      },
       "default": 60,
-      "steps": [40, 50, 60, 70, 80]
+      "steps": [
+        40,
+        50,
+        60,
+        70,
+        80
+      ]
     },
     {
       "key": "engine",
@@ -152,9 +197,18 @@
       "type": "choice",
       "default": "auto",
       "options": [
-        ["auto", "Auto (from the car)"],
-        ["diesel", "Diesel"],
-        ["petrol", "Petrol"]
+        [
+          "auto",
+          "Auto (from the car)"
+        ],
+        [
+          "diesel",
+          "Diesel"
+        ],
+        [
+          "petrol",
+          "Petrol"
+        ]
       ]
     },
     {
@@ -163,7 +217,9 @@
       "type": "number",
       "unit": "rpm",
       "default": 0,
-      "labels": {"0": "Auto"},
+      "labels": {
+        "0": "Auto"
+      },
       "reset": 1,
       "steps": [
         0,
@@ -183,7 +239,9 @@
       "type": "number",
       "unit": "rpm",
       "default": 0,
-      "labels": {"0": "Auto"},
+      "labels": {
+        "0": "Auto"
+      },
       "reset": 1,
       "steps": [
         0,
@@ -217,13 +275,94 @@
       "type": "bool",
       "default": false
     },
-    {"key": "compareWith", "label": "Compare a drive with", "type": "choice", "default": "prev",
-     "options": [["prev", "The drive before"], ["avg10", "The average of the 10 before it"]]},
-    {"key": "markLabel", "label": "Change to mark", "type": "choice", "default": "Service",
-     "options": [["Service", "Service"], ["New part", "New part"], ["Tyres", "Tyres"], ["Setting change", "Setting change"], ["Fuel brand", "Fuel brand"], ["Other", "Other"]]},
-    {"key": "compareKind", "label": "Before / After compares", "type": "choice", "default": "all",
-     "options": [["all", "All drives"], ["length", "Drives of a similar length"], ["speed", "Drives of a similar average speed"]]},
-    {"key": "widgetFit", "label": "Home-screen widget: picture", "type": "choice", "default": "large", "options": [["small", "Small, clear of the edges"], ["medium", "Medium"], ["large", "Fill the widget"]]},
+    {
+      "key": "compareWith",
+      "label": "Compare a drive with",
+      "type": "choice",
+      "default": "prev",
+      "options": [
+        [
+          "prev",
+          "The drive before"
+        ],
+        [
+          "avg10",
+          "The average of the 10 before it"
+        ]
+      ]
+    },
+    {
+      "key": "markLabel",
+      "label": "Change to mark",
+      "type": "choice",
+      "default": "Service",
+      "options": [
+        [
+          "Service",
+          "Service"
+        ],
+        [
+          "New part",
+          "New part"
+        ],
+        [
+          "Tyres",
+          "Tyres"
+        ],
+        [
+          "Setting change",
+          "Setting change"
+        ],
+        [
+          "Fuel brand",
+          "Fuel brand"
+        ],
+        [
+          "Other",
+          "Other"
+        ]
+      ]
+    },
+    {
+      "key": "compareKind",
+      "label": "Before / After compares",
+      "type": "choice",
+      "default": "all",
+      "options": [
+        [
+          "all",
+          "All drives"
+        ],
+        [
+          "length",
+          "Drives of a similar length"
+        ],
+        [
+          "speed",
+          "Drives of a similar average speed"
+        ]
+      ]
+    },
+    {
+      "key": "widgetFit",
+      "label": "Home-screen widget: picture",
+      "type": "choice",
+      "default": "large",
+      "options": [
+        [
+          "small",
+          "Small, clear of the edges"
+        ],
+        [
+          "medium",
+          "Medium"
+        ],
+        [
+          "large",
+          "Fill the widget"
+        ]
+      ]
+    },
     {
       "key": "tempUnit",
       "label": "Temperature unit",
@@ -264,10 +403,38 @@
         ]
       ]
     },
-    {"key": "layout", "label": "Screen layout", "type": "choice", "default": "full",
-     "options": [["full", "Full screen"], ["standard", "Standard"]]},
-    {"key": "renderer", "label": "Renderer", "type": "choice", "default": "auto",
-     "options": [["auto", "GPU 60 fps (default)"], ["software", "Software"]]},
+    {
+      "key": "layout",
+      "label": "Screen layout",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Full screen"
+        ],
+        [
+          "standard",
+          "Standard"
+        ]
+      ]
+    },
+    {
+      "key": "renderer",
+      "label": "Renderer",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "GPU 60 fps (default)"
+        ],
+        [
+          "software",
+          "Software"
+        ]
+      ]
+    },
     {
       "key": "demo",
       "label": "Demo data",
@@ -288,5 +455,11 @@
         ]
       ]
     }
-  ]
+  ],
+  "texts": {
+    "zh-CN": {
+      "title": "暖机助手",
+      "description": "冷车暖机与限转提醒"
+    }
+  }
 }

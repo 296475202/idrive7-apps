@@ -2,12 +2,18 @@
   "id": "live_data",
   "title": "Live Data",
   "description": "Read-only live values from the car and its control units, a trip computer with fuel cost, and gauge screens of your own, one of them as the home-screen widget",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "vendor": "custom",
   "loggingId": "OA9D",
   "iconGlyph": "gauge",
-  "mguHmi": ["ID7", "ID8"],
-  "requires": { "idrive7-renderd": "2.1.18", "mgu-inputgate": "1.1.0" },
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.18",
+    "mgu-inputgate": "1.1.0"
+  },
   "signals": {
     "de.bmw.infotainment.vehicle.Vehicle": {
       "_optional": "the car's pressure unit: boost and tyre pressures come in it",
@@ -329,7 +335,9 @@
         8,
         12
       ],
-      "when": {"advanced": true}
+      "when": {
+        "advanced": true
+      }
     },
     {
       "key": "trips",
@@ -459,13 +467,106 @@
       "type": "bool",
       "default": false
     },
-    {"key": "advanced", "label": "Advanced settings", "type": "bool", "default": false},
-    {"key": "hunter", "label": "Signal Hunter tab (developer)", "type": "bool", "default": false, "when": {"advanced": true}},
-    {"key": "hunterLabel", "label": "Signal Hunter: label", "type": "choice", "default": "door", "when": {"advanced": true, "hunter": true},
-     "options": [["door", "Door"], ["window", "Window"], ["climate", "Climate"], ["wiper", "Wiper"], ["light", "Light"], ["button", "Button"], ["mode", "Mode"], ["other", "Other"]]},
-    {"key": "hunterWindow", "label": "Signal Hunter: window length", "type": "number", "unit": "s", "default": 30, "steps": [10, 20, 30], "when": {"advanced": true, "hunter": true}},
-    {"key": "hunterSpeed", "label": "Signal Hunter: play speed", "type": "number", "unit": "x", "default": 0.25, "steps": [0.25, 1], "when": {"advanced": true, "hunter": true}},
-    {"key": "hunterNoisy", "label": "Signal Hunter: show noisy values", "type": "bool", "default": false, "when": {"advanced": true, "hunter": true}},
+    {
+      "key": "advanced",
+      "label": "Advanced settings",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "hunter",
+      "label": "Signal Hunter tab (developer)",
+      "type": "bool",
+      "default": false,
+      "when": {
+        "advanced": true
+      }
+    },
+    {
+      "key": "hunterLabel",
+      "label": "Signal Hunter: label",
+      "type": "choice",
+      "default": "door",
+      "when": {
+        "advanced": true,
+        "hunter": true
+      },
+      "options": [
+        [
+          "door",
+          "Door"
+        ],
+        [
+          "window",
+          "Window"
+        ],
+        [
+          "climate",
+          "Climate"
+        ],
+        [
+          "wiper",
+          "Wiper"
+        ],
+        [
+          "light",
+          "Light"
+        ],
+        [
+          "button",
+          "Button"
+        ],
+        [
+          "mode",
+          "Mode"
+        ],
+        [
+          "other",
+          "Other"
+        ]
+      ]
+    },
+    {
+      "key": "hunterWindow",
+      "label": "Signal Hunter: window length",
+      "type": "number",
+      "unit": "s",
+      "default": 30,
+      "steps": [
+        10,
+        20,
+        30
+      ],
+      "when": {
+        "advanced": true,
+        "hunter": true
+      }
+    },
+    {
+      "key": "hunterSpeed",
+      "label": "Signal Hunter: play speed",
+      "type": "number",
+      "unit": "x",
+      "default": 0.25,
+      "steps": [
+        0.25,
+        1
+      ],
+      "when": {
+        "advanced": true,
+        "hunter": true
+      }
+    },
+    {
+      "key": "hunterNoisy",
+      "label": "Signal Hunter: show noisy values",
+      "type": "bool",
+      "default": false,
+      "when": {
+        "advanced": true,
+        "hunter": true
+      }
+    },
     {
       "key": "theme",
       "label": "Colour theme",
@@ -542,5 +643,11 @@
         ]
       ]
     }
-  ]
+  ],
+  "texts": {
+    "zh-CN": {
+      "title": "实时数据",
+      "description": "发动机参数实时曲线"
+    }
+  }
 }
