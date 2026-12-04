@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "components": [
+    {
+      "id": "mic_calib_pro",
+      "kind": "app",
+      "title": "麦克风校准 Pro",
+      "description": "调用 RAM01 官方校准例程（31 01 A0 91），先做 DTC 预检，再逐秒读取增益偏移；车速需为 0、全员下车关门。仅 ID7。",
+      "version": "1.0.1",
+      "artifact": {
+        "name": "mic_calib_pro@1.0.1.tgz",
+        "size": 927958,
+        "sha256": "e7f97573b69da123b6cc6265720e77d8772d98a579f9d3649b552cd644ba02f8",
+        "url": "mic_calib_pro@1.0.1.tgz"
+      },
+      "requires": {},
+      "uninstallable": true,
+      "mguHmi": ["ID7"],
+      "icon": "mic_calib_pro_icon.png",
+      "iconSha256": "ed86a76c3be3ca4d103035ae8986b655ab30730ca0fb4b8682dad0197efa99a3"
+    }
+  ]
+}
