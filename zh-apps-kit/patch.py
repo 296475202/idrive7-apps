@@ -158,26 +158,38 @@ def protocol_fallback():
             break
     if guard is None:
         fail("bm3_protocol.js: identify()'s 0x23 fallback moved (no DME rejected (2C|22) guard)")
-    read_line = lines[guard + 1] if guard + 1 < len(lines) else ""
-    parse_line = lines[guard + 2] if guard + 2 < len(lines) else ""
-    if "0x23" not in read_line or "markerDataRom" not in parse_line:
-        fail("bm3_protocol.js: identify()'s 0x23 read is not right after the refusal guard")
     outer = " " * (len(lines[guard]) - len(lines[guard].lstrip()))
+    # The rest of the catch block: every line up to the one that closes it at the
+    # guard's own indent. Upstream has written the marker read as one assignment
+    # (2026-12: through _readMarkerDirect, which retries the 0x23 read in pieces)
+    # and earlier as two lines; wrapping whatever is there covers both.
+    end = None
+    for i in range(guard + 1, len(lines)):
+        if lines[i].rstrip("\r\n") == outer + "}":
+            end = i
+            break
+    if end is None or end == guard + 1:
+        fail("bm3_protocol.js: identify()'s refusal guard does not open a catch block to wrap")
+    body = lines[guard + 1:end]
+    if "markerDataRom" not in "".join(body) or not any(
+            "0x23" in line or "_readMarkerDirect" in line for line in body):
+        fail("bm3_protocol.js: the catch block after the refusal guard is not the 0x23 marker read")
+    indented = ["    " + line if line.strip() else line for line in body]
     inner = outer + "    "
     replacement = (
-        [lines[guard], outer + "try {\n", "    " + read_line, "    " + parse_line,
-         outer + "} catch (refused) {\n",
+        [lines[guard], outer + "try {\n"] + indented +
+        [outer + "} catch (refused) {\n",
          inner + "// 0x23 refused too (NRC 33, or 31 for an address outside the readable\n",
          inner + "// range): the flash is read-locked, so no marker of any layout can be read.\n",
          inner + "// The RAM map variable still reads and writes without security, so name\n",
          inner + "// the ROM this unit is known to run instead of failing the BM3 tab.\n",
-         inner + "if (!/^DME rejected 23/.test(refused.message)) throw refused;\n",
+         inner + "if (!/^DME rejected (23|the marker reads)/.test(refused.message)) throw refused;\n",
          inner + "const fallback = this.config.%s;\n" % FALLBACK_KEY,
          inner + "if (!fallback || !this.profiles[fallback]) throw refused;\n",
          inner + "rom = fallback;\n",
          outer + "}\n"]
     )
-    lines[guard:guard + 3] = replacement
+    lines[guard:end + 1] = replacement
     write(path, "".join(lines))
     return "bm3_protocol.js: identify() falls back to config.%s after 0x23" % FALLBACK_KEY
 
