@@ -16,8 +16,9 @@ name: sync upstream and publish zh apps
 # Publishing appends one commit on top of the previous zh-apps tip and never
 # force-pushes: the car's MGU STORE pulls this branch, and a rewritten history
 # leaves it stranded on an old version. An unchanged tree is still skipped. The
-# patch raises each app one patch above whichever is newer - upstream's version
-# or the one already on zh-apps - so a fork-only fix also lands as a new number.
+# patch raises each app one patch only when upstream's main has moved since the
+# last published commit; against the same upstream commit it keeps the already
+# published number, so a no-op rerun does not show up as a new update.
 on:
   schedule:
     - cron: '41 3 * * *'
