@@ -1,0 +1,82 @@
+{
+  "id": "mic_calib_pro",
+  "title": "Mic Calibration Pro",
+  "description": "Runs the RAM01 microphone calibration routine: DTC pre-check first, then reads the gain offset second by second. The car must be parked, everyone out and the doors closed. ID7 only.",
+  "version": "1.0.1",
+  "vendor": "custom",
+  "loggingId": "OAA6",
+  "iconGlyph": "mic",
+  "mguHmi": [
+    "ID7"
+  ],
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Mic Calibration Pro",
+      "buttons": [
+        [
+          "BTN_READ",
+          "读取状态"
+        ],
+        [
+          "CHECK_READY",
+          "勾选准备"
+        ],
+        [
+          "BTN_START",
+          "开始倒计时"
+        ]
+      ]
+    },
+    {
+      "name": "COUNTDOWN",
+      "kind": "canvas",
+      "title": "校准倒计时",
+      "buttons": [
+        [
+          "BTN_COUNTDOWN_CANCEL",
+          "取消校准"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "layout",
+      "label": "Screen layout",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Full screen"
+        ],
+        [
+          "standard",
+          "Standard"
+        ]
+      ]
+    }
+  ],
+  "texts": {
+    "zh-CN": {
+      "title": "麦克风校准 Pro",
+      "description": "调用 RAM01 官方校准例程（31 01 A0 91），先做 DTC 预检，再逐秒读取增益偏移；车速需为 0、全员下车关门。仅 ID7。"
+    }
+  }
+}
