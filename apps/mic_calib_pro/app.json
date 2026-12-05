@@ -2,7 +2,7 @@
   "id": "mic_calib_pro",
   "title": "Mic Calibration Pro",
   "description": "Runs the RAM01 microphone calibration routine: DTC pre-check first, then reads the gain offset second by second. The car must be parked, everyone out and the doors closed. ID7 only.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "vendor": "custom",
   "loggingId": "OAA6",
   "iconGlyph": "mic",

@@ -2,7 +2,7 @@
   "id": "redline",
   "title": "Redline",
   "description": "Full-screen rev tach with shift lights, gear, shift scoring and cold-engine rev guard; shift times, pull per gear and kickdowns; HUD by @biscotit",
-  "version": "2.1.12",
+  "version": "2.1.14",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "OA97",
@@ -472,6 +472,28 @@
         500,
         800,
         1000
+      ],
+      "group": "Shift point"
+    },
+    {
+      "key": "shiftBand",
+      "label": "Yellow shift band on the rev bar (warm engine)",
+      "type": "number",
+      "unit": "rpm",
+      "default": -1,
+      "labels": {
+        "-1": "Off",
+        "0": "From the shift point to the redline",
+        "500": "500 rpm before the shift point",
+        "1000": "1000 rpm before the shift point",
+        "1500": "1500 rpm before the shift point"
+      },
+      "steps": [
+        -1,
+        0,
+        500,
+        1000,
+        1500
       ],
       "group": "Shift point"
     },
