@@ -2,7 +2,7 @@
   "id": "zf8hp",
   "title": "Transmission Config",
   "description": "Transmission Config, experimental ZF 8HP monitor: live data, clutch fill adaptations, shift maps and temperature history",
-  "version": "1.5.29",
+  "version": "1.5.30",
   "vendor": "custom",
   "loggingId": "OAA2",
   "iconGlyph": "8HP",
@@ -15,6 +15,11 @@
     "mgu-inputgate": "1.1.0"
   },
   "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car locked and left: the diagnostic link sends nothing, so it can sleep (kit/runtime/condition.js)",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
     "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
       "_instances": "SystemFunctionsInternalTasuInst1",
       "_methods": [

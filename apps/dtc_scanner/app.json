@@ -2,7 +2,7 @@
   "id": "dtc_scanner",
   "title": "Fault Scanner",
   "description": "Read and clear fault memory of every control unit, what each unit kept about a fault, how fast units answer, plus active Check Control messages and values that do not fit together or arrive late",
-  "version": "2.15.11",
+  "version": "2.15.12",
   "vendor": "custom",
   "loggingId": "OA95",
   "iconGlyph": "engine",
@@ -15,6 +15,11 @@
     "mgu-inputgate": "1.1.0"
   },
   "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car locked and left: the diagnostic link sends nothing, so it can sleep (kit/runtime/condition.js)",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
     "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
       "_instances": "SystemFunctionsInternalTasuInst1",
       "_methods": [
