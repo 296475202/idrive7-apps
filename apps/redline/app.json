@@ -2,7 +2,7 @@
   "id": "redline",
   "title": "Redline",
   "description": "Full-screen rev tach with shift lights, gear, shift scoring and cold-engine rev guard; shift times, pull per gear and kickdowns; HUD by @biscotit",
-  "version": "2.1.16",
+  "version": "2.1.17",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "OA97",
@@ -366,6 +366,10 @@
         ]
       },
       "steps": [
+        -400,
+        -360,
+        -320,
+        -280,
         -240,
         -200,
         -160,
@@ -374,7 +378,8 @@
         -40,
         -20,
         0,
-        20
+        20,
+        40
       ],
       "group": "Advanced"
     },
@@ -401,8 +406,12 @@
         ]
       },
       "steps": [
+        -200,
+        -160,
         -120,
+        -100,
         -80,
+        -60,
         -40,
         -20,
         -10,
