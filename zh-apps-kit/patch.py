@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Apply this fork's own changes onto an upstream idrive7-apps tree, then bump
-every app's version by one patch.
+"""Apply this fork's own changes onto an upstream idrive7-apps tree, then give
+every app the version its own source justifies.
 
 Run from the repository root, on a tree that is exactly upstream's head:
 
@@ -25,11 +25,13 @@ It changes nine things and nothing else:
 6. kit/tools/test_zh.py: the credit it asserts is the fork's.
 7. kit/tools/test_bm3_protocol.js: the bundled-profile count it asserts is the
    number of ROMs this branch lists, not upstream's.
-8. every apps/<id>/app.json: when upstream's main has moved since the last
-   published zh-apps commit, the version goes one patch above whichever is
-   newer, upstream's or the published one. When upstream is unchanged, the
-   published number is kept as-is, so a no-op rerun does not invent a new
-   update. Version stays strictly three integers.
+8. every apps/<id>/app.json: the version follows the app's own source, not the
+   calendar. An app whose tree on the published zh-apps branch is what this run
+   would write again keeps its published number; an app whose source changed
+   goes one patch above whichever is newer, upstream's number or the published
+   one. leon_skin and mic_calib_pro are this fork's own apps, absent upstream:
+   their number is the one zh-apps-kit declares (see FORK_APPS), never bumped
+   behind someone's back. Version stays strictly three integers.
 9. kit/tools/localize.py: package_version() keeps the plain x.y.z, without
    upstream's -<language>.<revision> suffix (see build_version()).
 
@@ -41,6 +43,8 @@ missing, so a half-applied tree is never pushed to the branch the car updates
 from.
 """
 
+import hashlib
+import io
 import json
 import os
 import pathlib
@@ -48,6 +52,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 
 KIT = pathlib.Path(__file__).resolve().parent
 ROOT = KIT.parent
@@ -65,6 +70,12 @@ CREDIT = "Translation by: LEON HAU"
 VERSION_MARKER = "# zh-apps-kit: builds keep the plain x.y.z the Store compares."
 
 APP_ID = "live_adjustments"
+
+# Apps that exist only in this fork: upstream's tree has no apps/<id>, so there
+# is no upstream number to follow and bump_versions keeps whatever the kit's own
+# app.json declares. A payload change without a number change would never reach
+# the car, so that combination stops the run instead of shipping quietly.
+FORK_APPS = ("leon_skin", "mic_calib_pro")
 
 # Where to read the version this fork already publishes. The workflow points it
 # at the zh-apps commit it just fetched; a local run falls back to the remote
@@ -681,13 +692,111 @@ def upstream_base_sha(message):
     return match.group(1) if match else ""
 
 
-def bump_versions(upstream_moved):
-    """Bump one patch only when upstream moved; otherwise keep the published number.
+def published_refs():
+    """Refs that may hold the tree this fork already published, newest first."""
+    git = git_binary()
+    if not git:
+        return []
+    found = []
+    for ref in [os.environ.get(PUBLISHED_REF_ENV)] + list(PUBLISHED_REFS):
+        if not ref or ref in found:
+            continue
+        check = subprocess.run(
+            [git, "-C", str(ROOT), "rev-parse", "--verify", "--quiet", ref + "^{commit}"],
+            capture_output=True, text=True)
+        if check.returncode == 0:
+            found.append(ref)
+    return found
 
-    The number stays monotone across runs: a later upstream bump is taken when
-    it overtakes this branch, and a rerun against the same upstream commit does
-    not invent a new version the Store would read as an update."""
-    bumped = []
+
+def published_tree(app_id):
+    """apps/<id>/ exactly as the fork last published it, {name: bytes}, or None.
+
+    Read through git archive so the comparison costs nothing but the app's own
+    files and works on the shallow single-commit fetch the workflow makes."""
+    git = git_binary()
+    if not git:
+        return None
+    for ref in published_refs():
+        arch = subprocess.run(
+            [git, "-C", str(ROOT), "archive", "--format=tar", ref, "--", "apps/" + app_id],
+            capture_output=True)
+        if arch.returncode != 0 or not arch.stdout:
+            continue
+        files = {}
+        try:
+            with tarfile.open(fileobj=io.BytesIO(arch.stdout)) as archive:
+                for member in archive.getmembers():
+                    if not member.isfile():
+                        continue
+                    parts = member.name.split("/", 2)
+                    if len(parts) != 3:
+                        continue
+                    handle = archive.extractfile(member)
+                    if handle is not None:
+                        files[parts[2]] = handle.read()
+        except tarfile.TarError:
+            continue
+        if files:
+            return files
+    return None
+
+
+def local_tree(app_id):
+    """apps/<id>/ as this run just wrote it, {name: bytes}."""
+    folder = ROOT / "apps" / app_id
+    files = {}
+    if not folder.is_dir():
+        return files
+    for path in sorted(folder.rglob("*")):
+        if path.is_file():
+            files[path.relative_to(folder).as_posix()] = path.read_bytes()
+    return files
+
+
+def blank_version(name, payload):
+    """app.json with its version field emptied, so a number change is not content.
+
+    Line endings are levelled first: a file committed through .gitattributes
+    stores LF in the blob while a copy made on Windows still carries CRLF, and
+    that difference alone is not a change the car would ever see."""
+    payload = payload.replace(b"\r\n", b"\n")
+    if name != "app.json":
+        return payload
+    try:
+        doc = json.loads(payload.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return payload
+    if not isinstance(doc, dict) or "version" not in doc:
+        return payload
+    doc["version"] = ""
+    return json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
+
+
+def content_fingerprint(files):
+    """One hash over every file name and byte, with the version left out."""
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        digest.update(name.encode("utf-8") + b"\0")
+        digest.update(hashlib.sha256(blank_version(name, files[name])).digest())
+    return digest.hexdigest()
+
+
+def bump_versions(upstream_moved):
+    """Give each app the version its own source justifies.
+
+    The published zh-apps branch is the reference: an app whose apps/<id>/ tree
+    is byte for byte what the branch already carries keeps its published number,
+    whatever upstream changed elsewhere in the repo. An app that did change goes
+    one patch above whichever is newer, upstream's number or the published one -
+    so a real upstream update still publishes, and an idle rerun does not invent
+    an update the car would show for nothing.
+
+    This fork's own apps are the exception (FORK_APPS): no upstream number to
+    follow, so the number the kit declares is the number that ships, and only an
+    edit to zh-apps-kit/<id>/app.json moves it."""
+    lines = []
+    blind = []
     for manifest in sorted((ROOT / "apps").glob("*/app.json")):
         doc = json.loads(read(manifest))
         app_id = doc.get("id") or manifest.parent.name
@@ -695,19 +804,41 @@ def bump_versions(upstream_moved):
         base = version_tuple(version)
         if base is None:
             fail("%s version %r is not x.y.z" % (manifest.relative_to(ROOT), version))
-        published = version_tuple(published_version(app_id))
-        if published and published > base:
-            base = published
-        if upstream_moved:
-            new = "%d.%d.%d" % (base[0], base[1], base[2] + 1)
+        published_text = published_version(app_id)
+        published = version_tuple(published_text)
+        previous = published_tree(app_id)
+        if previous is None:
+            # No published tree to compare against: fall back to the old rule,
+            # which at least never bumps twice for the same upstream commit.
+            same = not upstream_moved
+            blind.append(app_id)
         else:
+            same = content_fingerprint(previous) == content_fingerprint(local_tree(app_id))
+        if app_id in FORK_APPS:
             new = "%d.%d.%d" % base
+            if previous is not None and not same and published == base:
+                fail("%s changed but still declares %s; bump its version in "
+                     "zh-apps-kit/%s/app.json" % (app_id, version, app_id))
+            note = "kit version" if same else "kit version, payload changed"
+        elif same and published:
+            new = "%d.%d.%d" % published
+            note = "unchanged"
+        elif same:
+            new = "%d.%d.%d" % base
+            note = "unchanged, nothing published"
+        else:
+            highest = base if not published or base > published else published
+            new = "%d.%d.%d" % (highest[0], highest[1], highest[2] + 1)
+            note = "source changed"
         doc["version"] = new
         write(manifest, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
-        bumped.append("%s %s -> %s" % (doc.get("id") or manifest.parent.name, version, new))
-    if not bumped:
+        lines.append("%s %s -> %s (%s)" % (app_id, version, new, note))
+    if not lines:
         fail("no apps/<id>/app.json found: run this at the repository root")
-    return bumped
+    if blind:
+        print("zh-apps-kit: no published tree to compare, kept the upstream rule for: "
+              + ", ".join(blind))
+    return lines
 
 
 def main():
@@ -730,11 +861,11 @@ def main():
             current_sha = head.stdout.strip()
     upstream_moved = (not recorded_sha) or (not current_sha) or (recorded_sha != current_sha)
     if upstream_moved:
-        print("zh-apps-kit: upstream moved since last publish; bumping one patch")
+        print("zh-apps-kit: upstream moved since last publish; each version follows its own source")
     else:
-        print("zh-apps-kit: upstream unchanged; keeping published versions")
+        print("zh-apps-kit: upstream unchanged; only a changed source gets a new version")
     bumped = bump_versions(upstream_moved)
-    print("zh-apps-kit: %d apps bumped" % len(bumped))
+    print("zh-apps-kit: %d apps checked" % len(bumped))
     for line in bumped:
         print("  " + line)
     print("zh-apps-kit: " + verify())
