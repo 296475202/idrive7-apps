@@ -13,12 +13,14 @@ name: sync upstream and publish zh apps
 #   {"id": "idrive7-apps-zh", "type": "github",
 #    "repo": "296475202/idrive7-apps", "channel": "branch:zh-apps"}
 #
-# Publishing appends one commit on top of the previous zh-apps tip and never
-# force-pushes: the car's MGU STORE pulls this branch, and a rewritten history
-# leaves it stranded on an old version. An unchanged tree is still skipped. The
-# patch raises each app one patch only when upstream's main has moved since the
-# last published commit; against the same upstream commit it keeps the already
-# published number, so a no-op rerun does not show up as a new update.
+# Published one commit on top of the previous zh-apps tip, never force-pushed:
+# the car's MGU STORE pulls this branch, and a rewritten history leaves it
+# stranded on an old version. An unchanged tree is still skipped. The patch
+# compares each apps/<id>/ tree against the published one: an app whose source
+# did not change keeps its number, an app that changed goes one patch above the
+# newer of upstream's and the published number, and the fork's own apps
+# (leon_skin, mic_calib_pro) ship the number zh-apps-kit declares. So an idle
+# rerun never shows up in the car as a new update.
 on:
   schedule:
     - cron: '41 3 * * *'
