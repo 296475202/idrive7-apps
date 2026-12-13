@@ -74,7 +74,7 @@ mgu.run({
 
             ready = value;
 
-            ui.text('CHECK_READY', ready ? '取消勾选' : '勾选准备');
+            ui.text('CHECK_READY', ready ? '撤销确认' : '确认准备');
 
             ui.enabled('BTN_START', ready);
 

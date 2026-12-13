@@ -19,12 +19,12 @@ function home(cv, t, ready, status, busy, actions) {
     G.panel(cv, t, 986, 44, 590, 372, 'RAM01 状态');
     const conditions = [
         '停车，保持点火接通与供电稳定',
-        '移走大件物品，确保扬声器无遮挡',
+        '移走大件物品，确保喇叭无遮挡',
         '关闭侧窗和天窗',
         '倒计时期间全员下车并关好车门',
     ];
     conditions.forEach((text, i) => cv.text(text, 50, 139 + i * 55, 27, t.text, { literal: true }));
-    cv.text('注意：校准会播放很响的测试音', 50, 380, 25, t.warn, { literal: true });
+    cv.text('警告：校准会播放很响的测试音', 50, 380, 25, t.warn, { literal: true });
     lines(cv, status, 1010, 143, 540, 25, t.text);
     const color = ready ? t.ok : t.dim;
     cv.strokeRoundRect(1010, 345, 26, 26, 5, 2, color);

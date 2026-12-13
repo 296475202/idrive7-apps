@@ -1,8 +1,8 @@
 {
   "id": "mic_calib_pro",
-  "title": "Mic Calibration Pro",
+  "title": "麦克风校准Pro",
   "description": "Runs the RAM01 microphone calibration routine: DTC pre-check first, then reads the gain offset second by second. The car must be parked, everyone out and the doors closed. ID7 only.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "vendor": "custom",
   "loggingId": "OAA6",
   "iconGlyph": "mic",
@@ -27,7 +27,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "Mic Calibration Pro",
+      "title": "麦克风校准Pro",
       "buttons": [
         [
           "BTN_READ",
@@ -35,7 +35,7 @@
         ],
         [
           "CHECK_READY",
-          "勾选准备"
+          "确认准备"
         ],
         [
           "BTN_START",
@@ -58,24 +58,24 @@
   "settings": [
     {
       "key": "layout",
-      "label": "Screen layout",
+      "label": "屏幕布局",
       "type": "choice",
       "default": "full",
       "options": [
         [
           "full",
-          "Full screen"
+          "全屏"
         ],
         [
           "standard",
-          "Standard"
+          "标准"
         ]
       ]
     }
   ],
   "texts": {
     "zh-CN": {
-      "title": "麦克风校准 Pro",
+      "title": "麦克风校准Pro",
       "description": "调用 RAM01 官方校准例程（31 01 A0 91），先做 DTC 预检，再逐秒读取增益偏移；车速需为 0、全员下车关门。仅 ID7。"
     }
   }

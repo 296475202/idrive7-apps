@@ -446,6 +446,31 @@ def leon_locale():
     return "kit/runtime/locales/zh-CN.json: %d skin label(s) added" % len(added)
 
 
+def zh_atlas():
+    """kit/runtime/fonts/cjk.json: the UI atlas with this fork's own glyphs.
+
+    Upstream bakes one atlas from its own dictionary. The skin's settings labels
+    and its EVA HUD kanji (非常事態, 冷却過熱, 保时捷 ...) are not in it, and
+    canvas.js draws a glyph the atlas lacks as '?'. The kit ships the same font
+    at the same size 40 with the same ascent/descent, baked as a superset of
+    upstream's (zh-apps-kit/fonts/cjk-zh-CN.json): no text moves, the missing
+    characters simply draw. test_zh.py then checks the catalog against it."""
+    src = KIT / "fonts" / "cjk-zh-CN.json"
+    dst = ROOT / "kit" / "runtime" / "fonts" / "cjk.json"
+    if not src.is_file():
+        fail("zh-apps-kit/fonts/cjk-zh-CN.json is missing: the fork atlas is not in this tree")
+    if not dst.is_file():
+        fail("kit/runtime/fonts/cjk.json is not in the upstream tree")
+    want = read(src)
+    doc = json.loads(want)
+    if doc.get("family") != "cjk":
+        fail("zh-apps-kit/fonts/cjk-zh-CN.json is not a cjk atlas")
+    if read(dst) == want:
+        return "kit/runtime/fonts/cjk.json already carries the fork atlas"
+    write(dst, want)
+    return "kit/runtime/fonts/cjk.json: %d-glyph fork atlas installed" % len(doc["sizes"][0]["glyphs"])
+
+
 def repo_credits():
     """kit/tools/build.py: an app that names its own credit keeps it.
 
@@ -846,7 +871,7 @@ def main():
         fail("run this at the repository root (kit/tools/build.py not found)")
     steps = [credit(), rom_list(), protocol_fallback(), app_config(), repo_language(),
              build_version(), plain_version_assert(), test_expectations(), profile_count(),
-             leon_app(), mic_app(), leon_locale(), zh_titles(), zh_tools(), repo_credits()]
+             leon_app(), mic_app(), leon_locale(), zh_atlas(), zh_titles(), zh_tools(), repo_credits()]
     for step in steps:
         print("zh-apps-kit: " + step)
     published_ref = os.environ.get(PUBLISHED_REF_ENV)
