@@ -2,7 +2,13 @@
   "id": "car_vitals",
   "title": "M Vitals",
   "description": "Live engine, thermal, intake / fuel / ignition, tyre and chassis gauges",
-  "version": "2.28.11",
+  "texts": {
+    "zh-CN": {
+      "title": "M 车辆仪表",
+      "description": "实时显示发动机、温度、进气、燃油、点火、轮胎和底盘数据。"
+    }
+  },
+  "version": "2.28.12",
   "vendor": "custom",
   "loggingId": "OA93",
   "iconGlyph": "gauge",
@@ -1392,12 +1398,6 @@
           "note": "gearbox unit (EGS, 0x18) transmission oil temperature, deg C + 48 (from a forum report, not confirmed on a car: only shown once it changes; the replies go to the log, \"raw EGS\")"
         }
       ]
-    }
-  },
-  "texts": {
-    "zh-CN": {
-      "title": "M 车辆仪表",
-      "description": "水温、油温、油压与蓄电池电压"
     }
   }
 }
