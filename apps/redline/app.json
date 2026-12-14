@@ -8,7 +8,7 @@
       "description": "全屏转速表，提供换挡提示灯、挡位、换挡评分和冷机转速保护。记录换挡时间、各挡位的加速表现和强制降挡。HUD 由 @biscotit 提供。"
     }
   },
-  "version": "2.1.19",
+  "version": "2.1.22",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "OA97",
@@ -21,6 +21,14 @@
     "idrive7-renderd": "2.1.15"
   },
   "signals": {
+    "de.bmw.body.Light": {
+      "_optional": "the HUD's turn signal arrows",
+      "StatusFunctionsIndicators": "s"
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "_optional": "the HUD's Auto Hold sign",
+      "StandStillFunction": "s"
+    },
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
       "statusEngineTemperature": "rs",
@@ -319,6 +327,65 @@
           "Don't show (BMW's own HUD)"
         ]
       ]
+    },
+    {
+      "key": "hudLayoutPick",
+      "label": "HUD setup on this hybrid",
+      "type": "choice",
+      "default": "auto",
+      "when": {
+        "hud": [
+          "on",
+          "test"
+        ],
+        "hudHybridSeen": [
+          true
+        ]
+      },
+      "options": [
+        [
+          "auto",
+          "Auto (Hybrid / Electric's while the engine is off)"
+        ],
+        [
+          "engine",
+          "Engine (the driving mode's)"
+        ],
+        [
+          "electric",
+          "Electric (Hybrid / Electric's)"
+        ]
+      ]
+    },
+    {
+      "key": "hudWithMap",
+      "label": "With Cluster functions' map on the HUD",
+      "type": "choice",
+      "default": "redline",
+      "when": {
+        "hud": [
+          "on",
+          "test"
+        ],
+        "hudAll": [
+          true
+        ]
+      },
+      "options": [
+        [
+          "redline",
+          "Redline's HUD shows"
+        ],
+        [
+          "route",
+          "The map shows while a route runs"
+        ],
+        [
+          "map",
+          "The map shows"
+        ]
+      ],
+      "group": "HUD: place"
     },
     {
       "key": "hudHybridSetup",
@@ -1224,6 +1291,22 @@
       "group": "HUD: gauge"
     },
     {
+      "key": "hudIndicators",
+      "label": "Indicators under the tach (turn signals, Auto Hold)",
+      "type": "bool",
+      "default": false,
+      "when": {
+        "hud": [
+          "on",
+          "test"
+        ],
+        "hudAll": [
+          true
+        ]
+      },
+      "group": "HUD: gauge"
+    },
+    {
       "key": "hudShowSpeed",
       "label": "Speed (km/h or mph, as Speed unit; on Ramp under the gear)",
       "type": "bool",
@@ -2082,6 +2165,31 @@
         4,
         10,
         20
+      ],
+      "group": "Advanced"
+    },
+    {
+      "key": "hvPowerRate",
+      "label": "Hybrid power reads (faster: more requests to the battery unit)",
+      "type": "number",
+      "unit": "/s",
+      "default": 2,
+      "when": {
+        "hud": [
+          "on",
+          "test"
+        ],
+        "advanced": [
+          true
+        ],
+        "hudHybridSeen": [
+          true
+        ]
+      },
+      "steps": [
+        1,
+        2,
+        4
       ],
       "group": "Advanced"
     },
