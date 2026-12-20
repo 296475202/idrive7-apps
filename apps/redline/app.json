@@ -8,7 +8,7 @@
       "description": "全屏转速表，提供换挡提示灯、挡位、换挡评分和冷机转速保护。记录换挡时间、各挡位的加速表现和强制降挡。HUD 由 @biscotit 提供。"
     }
   },
-  "version": "2.1.35",
+  "version": "2.1.36",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "OA97",
@@ -30,6 +30,10 @@
     "de.bmw.chassis.VehicleStabilizationManagement": {
       "_optional": "the HUD's Auto Hold sign",
       "StandStillFunction": "s"
+    },
+    "de.bmw.dass.driverassistanceapplications.LateralCollisionAvoidance": {
+      "_optional": "the HUD's blind spot warnings",
+      "lateralCollisionAvoidanceQualifiers": "s"
     },
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
@@ -1558,6 +1562,28 @@
       ]
     },
     {
+      "key": "hudIndBlind",
+      "label": "Indicators: blind spot warnings (beside the arrows)",
+      "type": "bool",
+      "default": true,
+      "when": {
+        "hud": [
+          "on",
+          "test"
+        ],
+        "hudAll": [
+          true
+        ],
+        "hudIndicators": [
+          true
+        ],
+        "hudBlindSeen": [
+          true
+        ]
+      },
+      "group": "HUD: indicators"
+    },
+    {
       "key": "hudIndSize",
       "label": "Indicators: size",
       "type": "number",
@@ -2305,6 +2331,13 @@
       "hidden": true
     },
     {
+      "key": "hudBlindSeen",
+      "label": "This car has the blind spot warning (found by the app)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
       "key": "hudSize",
       "label": "Size",
       "type": "number",
@@ -2447,7 +2480,8 @@
           "standard",
           "vector",
           "digital",
-          "vfd"
+          "vfd",
+          "ramp"
         ]
       },
       "group": "HUD: place"
@@ -2470,7 +2504,8 @@
           "standard",
           "vector",
           "digital",
-          "vfd"
+          "vfd",
+          "ramp"
         ],
         "hudRoApart": [
           true
@@ -2514,7 +2549,8 @@
           "standard",
           "vector",
           "digital",
-          "vfd"
+          "vfd",
+          "ramp"
         ],
         "hudRoApart": [
           true
@@ -2583,7 +2619,8 @@
           "standard",
           "vector",
           "digital",
-          "vfd"
+          "vfd",
+          "ramp"
         ],
         "hudRoApart": [
           true

@@ -71,6 +71,10 @@ ok(L.sample().length === 19, 'the picture\'s G20 before the car answers');
 const look = (kind, extra) => Object.assign({ kind, upper: { rgb: [255, 0, 0], bright: 80 }, lower: { rgb: [0, 0, 255], bright: 40 }, speed: 2 }, extra);
 const up = { part: 'upper', y: 0.2 }, low = { part: 'lower', y: 0.8 };
 ok(S.lightAt(look('solid'), up, 0).rgb.join() === '255,0,0' && S.lightAt(look('solid'), low, 0).bright === 40, 'solid: upper and lower colours');
+const roof = L.parseStatus(1, reply([0xe3, 0xd1], [0x01, 0x6f, null, 0x70, 0x35]), '0F28B0');
+ok(roof.map((l) => l.nad).join() === '1,2,4,5' && roof.map((l) => S.lightAt(look('solid'), l, 0).bright).join() === '40,80,80,80',
+    'both roof hubs use the upper colour and keep their bus positions alongside a footwell and a glass panel');
+ok(roof[1].x < 0.5 && roof[2].x > 0.5 && roof[1].y2 > roof[1].y, 'roof strips on the driver and passenger sides');
 const br = [0, 1000, 2000].map((t) => S.lightAt(look('breathing'), up, t).bright);
 ok(br[0] < 15 && br[2] === 80 && br[1] > br[0] && br[1] < br[2], 'breathing: dim to bright (' + br + ')');
 ok(S.lightAt(look('rainbow'), up, 0).rgb.join() !== S.lightAt(look('rainbow'), up, 4000).rgb.join(), 'rainbow moves on');
@@ -85,6 +89,29 @@ ok(S.moves(look('wave')) && !S.moves(look('solid')) && S.lasts(look('welcome')) 
 ok(Math.round(S.hueOf([0, 0, 255])) === 240 && S.hsv(120, 1, 1).join() === '0,255,0', 'hue');
 
 (async () => {
+    const inventory = [], requests = [];
+    let lin1 = false;
+    const bcp = new Lights({ log: { info: (m) => inventory.push(m), warn() {} }, diag: {
+        physical: async (target, sid, did) => {
+            requests.push([sid, ...did]);
+            if (did[0] === 0xf1) return [0x62, ...did, 0x0f, 0x28, 0xb0];
+            if (did[1] === 0xd3) return [0x62, ...did, 1, 0x05, 255, 255, 0, 0x6f].concat(Array(46).fill(255));
+            if (did[1] === 0xd4) return [0x62, ...did, 1, 0x70];
+            if (did[0] === 0xda && !lin1) return null;
+            return reply(did, [0x05]);
+        },
+    } });
+    await bcp.find();
+    ok(inventory.some((m) => /LIN 2 status NAD=location.*1=5/.test(m)) && !requests.some((r) => r[2] === 0xd3),
+        'a silent first bus does not suppress status on the second or trigger configuration reads on the first');
+    lin1 = true;
+    await bcp.find();
+    await bcp.find();
+    ok(requests.every((r) => r[0] === 0x22) && requests.filter((r) => r[2] === 0xd3 || r[2] === 0xd4).length === 2, 'BCP inventory: read once per bus');
+    ok(inventory.some((m) => m.endsWith('1=5/1 3=6f/0')) && inventory.some((m) => /LIN 2 configuration: unexpected/.test(m)),
+        'BCP inventory: sparse slots keep their numbers, discard a truncated reply');
+    ok(bcp.lights.length === 2 && bcp.lights.every((l) => l.loc === 5), 'configuration-only hubs never become writable lights');
+    bcp.stop();
     // a body controller (as the car's, BDC_G05): remembers each light's colour, NAD 0 colours every light of its bus,
     // reads report what the lights show; drop: the next write to that NAD is answered but not taken (as the car does)
     const BUS = [[0x0f, 0x0c], [0x15, 0x01, 0x05, 0x13]];
@@ -166,6 +193,8 @@ ok(Math.round(S.hueOf([0, 0, 255])) === 240 && S.hsv(120, 1, 1).join() === '0,25
         functional: async () => new Map([[0x10, [0x62, 0xf1, 0x50, 0x0f, 0x25, 0xf0]], [0x12, [0x62, 0xf1, 0x50, 0x0f, 0x26, 0xb4]]]),
     };
     const g05 = new Lights({ diag: gw, log: { info: (m) => said3.push(m), warn: (m) => said3.push(m) } });
+    let cache;
+    g05.on('found', (rows) => { cache = JSON.parse(JSON.stringify(rows)); });
     const got = await g05.find();
     ok(g05.bdc === 0x10 && got.length === 4, 'body module only at 0x10: its lights found there (' + got.length + ')');
     ok(said3.some((m) => /units answering: 10:0F25F0 12:0F26B4/.test(m)) && said3.some((m) => /answer at 10: using it/.test(m)), 'the units and the address logged');
@@ -173,6 +202,38 @@ ok(Math.round(S.hueOf([0, 0, 255])) === 240 && S.hsv(120, 1, 1).join() === '0,25
     await sleep(300);
     ok(to10.some((r) => r[0] === 0x2e), 'colours written to 0x10');
     g05.stop();
+    const restarted = new Lights({ diag: gw, log, known: cache });
+    ok(restarted.bdc === 0x10, 'cached lights use their controller from the first frame');
+    restarted.stop();
+    const wrong = new Lights({ diag: gw, log, known: cache.map((l) => Object.assign({}, l, { bdc: 0x12 })) });
+    ok(wrong.bdc === L.BDC, 'a saved address cannot redirect writes to an arbitrary unit');
+    wrong.stop();
+    let scans = 0;
+    const outage = { physical: async () => { throw new Error('transport refused: APP_REQUEST_TEMPORARILY_NOT_ACCEPTED'); },
+        functional: async () => { scans++; return new Map(); } };
+    for (const force of [false, true]) {
+        const old = new Lights({ diag: outage, log, known: found });
+        await old.find();
+        ok(old.readFail && old.lights.length === 6, 'unreachable while starting: keep the old list');
+        if (!force) {
+            await old.find();
+            ok(scans === 1, 'automatic retries do not repeat the scan of every unit');
+        }
+        old.diag = gw;
+        await old.find({ force });
+        ok(old.bdc === 0x10 && !old.readFail && old.lights.length === 4, 'retry after a busy start (force=' + force + ')');
+        old.stop();
+    }
+    const moved = new Lights({ log, known: cache, diag: { physical: async (target, sid, data) =>
+        target === 0x10 && data[0] === 0xf1 ? [0x62, 0xf1, 0x86, 1] : diag.physical(target, sid, data) } });
+    await moved.find({ force: true });
+    ok(moved.bdc === L.BDC && moved.lights.length === 6, 'a stale gateway address can return to the regular controller');
+    moved.stop();
+    const second = new Lights({ log, diag: { functional: gw.functional, physical: async (target, sid, data) =>
+        data[0] === 0xda ? null : gw.physical(target, sid, data) } });
+    await second.find();
+    ok(second.bdc === 0x10 && second.lights.length === 2, 'a gateway listing lights only on LIN 2 is discovered');
+    second.stop();
     // #197 blind: a G21's body module answers the light reads "busy" for the whole drive but takes writes: one light per
     // bus (NAD 0), any colour on all of them; not read again, "Look again" (force) reads
     const busyCar = (o) => {
