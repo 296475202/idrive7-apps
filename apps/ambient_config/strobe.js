@@ -251,6 +251,7 @@ class Strobe extends EventEmitter {
         if (this.running || this._starting) return this.kind;
         if (this._finding) return this._finding;
         this.kind = null; this.sides = []; this.mask = null;
+        this.unanswered = false;                 // the body controller gave no answer at either address
         this.fnAt = null; this.only = null; this.unverified = null; this.fitted = null; this._each = null;
         this.headKind = null; this.headSides = [];
         this._finding = this._find();
@@ -272,9 +273,10 @@ class Strobe extends EventEmitter {
         if (reply(first, FN)) return this._useFn(first, BDC);
         // Some body controllers answer D542 only at the gateway. A definite refusal at 0x40 rules it out.
         if (!first) {
-            const alt = await this._probeFn(2000, 0x10);
+            const alt = await this._probeFn(8000, 0x10);
             this.log.info('strobe: light functions at 10: ' + (alt ? hex(alt.slice(0, 9)) : 'no answer'));
             if (reply(alt, FN)) return this._useFn(alt, 0x10);
+            this.unanswered = !alt;
         }
         const seen = [];
         const head = await this._headPair(['flm', 'fle', 'flm2'], seen);
@@ -475,8 +477,10 @@ class Strobe extends EventEmitter {
                 const at = this.now(), name = seq[step % seq.length];
                 if (name === 'pause') { step++; await this.sleep(Math.max(200, flash.gap)); continue; }
                 if (refused[name]) { step++; continue; }
-                const res = await this._fn(name, flash.on);
+                let res = await this._fn(name, flash.on);
                 used[name] = true;
+                // one request lost (another app's in between, #347) does not end the run: asked again, twice at most
+                for (let k = 0; k < 2 && res === 'no answer' && !this._stop && !this._gate(this.running); k++) res = await this._fn(name, flash.on);
                 // a light the car won't switch now (conditions not correct, out of range) is left out, the others go on
                 // (#341: only the high beam, the first of every run, had ever been asked); all of them: the end
                 if (res === 'NRC 22' || res === 'NRC 31') {
